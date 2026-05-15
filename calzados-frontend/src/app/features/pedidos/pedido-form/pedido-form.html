@@ -1,0 +1,153 @@
+<div class="page-header">
+  <button mat-icon-button routerLink="/pedidos">
+    <mat-icon>arrow_back</mat-icon>
+  </button>
+  <div>
+    <h1>Nuevo Pedido</h1>
+    <p>Completa los datos para registrar un pedido</p>
+  </div>
+</div>
+
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <div class="layout">
+
+    <!-- Columna izquierda -->
+    <mat-card class="form-card">
+      <mat-card-content>
+        <h3>Datos del pedido</h3>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Cliente</mat-label>
+          <mat-select formControlName="clienteId"
+                      (selectionChange)="recalcular()">
+            @for (c of clientes(); track c.idCliente) {
+              <mat-option [value]="c.idCliente">
+                {{ c.nombre }}
+                @if (c.esNuevo) { (Nuevo) }
+              </mat-option>
+            }
+          </mat-select>
+          <mat-icon matPrefix>person</mat-icon>
+          @if (clienteId.hasError('required')) {
+            <mat-error>Selecciona un cliente</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Fecha de entrega pactada</mat-label>
+          <input matInput [matDatepicker]="picker"
+                 formControlName="fechaEntregaPactada"
+                 [min]="hoy" />
+          <mat-datepicker-toggle matSuffix [for]="picker" />
+          <mat-datepicker #picker />
+          <mat-icon matPrefix>calendar_today</mat-icon>
+          @if (form.get('fechaEntregaPactada')!.hasError('required')) {
+            <mat-error>La fecha de entrega es obligatoria</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Adelanto de pago (S/.)</mat-label>
+          <input matInput type="number" formControlName="adelantoPago"
+                 min="0" (input)="recalcular()" />
+          <mat-icon matPrefix>payments</mat-icon>
+          @if (adelantoPago.hasError('required')) {
+            <mat-error>El adelanto es obligatorio</mat-error>
+          }
+        </mat-form-field>
+
+        <!-- Resumen -->
+        @if (costoTotal() > 0) {
+          <div class="resumen">
+            <div class="resumen-fila">
+              <span>Costo total</span>
+              <strong>S/. {{ costoTotal() | number:'1.2-2' }}</strong>
+            </div>
+            @if (esClienteNuevo()) {
+              <div class="resumen-fila alerta">
+                <span>Adelanto mínimo (50%)</span>
+                <strong>S/. {{ adelantoMinimo() | number:'1.2-2' }}</strong>
+              </div>
+            }
+            <mat-divider />
+            <div class="resumen-fila saldo">
+              <span>Saldo pendiente</span>
+              <strong>S/. {{ saldo() | number:'1.2-2' }}</strong>
+            </div>
+          </div>
+        }
+
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Columna derecha -->
+    <mat-card class="form-card">
+      <mat-card-content>
+        <div class="items-header">
+          <h3>Productos del pedido</h3>
+          <button mat-stroked-button type="button" (click)="agregarItem()">
+            <mat-icon>add</mat-icon> Agregar
+          </button>
+        </div>
+
+        <div formArrayName="items">
+          @for (item of items.controls; track $index) {
+            <div [formGroupName]="$index" class="item-row">
+
+              <mat-form-field appearance="outline" class="item-producto">
+                <mat-label>Producto</mat-label>
+                <mat-select formControlName="idProducto"
+                            (selectionChange)="recalcular()">
+                  @for (p of productos(); track p.idProducto) {
+                    <mat-option [value]="p.idProducto">
+                      {{ p.modelo }} — Stock: {{ p.stock }} doc.
+                    </mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="item-cantidad">
+                <mat-label>Docenas</mat-label>
+                <input matInput type="number"
+                       formControlName="cantidadDocenas"
+                       min="1"
+                       (input)="recalcular()"
+                       (change)="recalcular()" />
+              </mat-form-field>
+
+              <div class="item-subtotal">
+                S/. {{ getSubtotal($index) | number:'1.2-2' }}
+              </div>
+
+              <button mat-icon-button color="warn" type="button"
+                      (click)="quitarItem($index)"
+                      [disabled]="items.length === 1">
+                <mat-icon>remove_circle</mat-icon>
+              </button>
+
+            </div>
+          }
+        </div>
+
+      </mat-card-content>
+    </mat-card>
+
+  </div>
+
+  <!-- Botones -->
+  <div class="form-actions">
+    <button mat-stroked-button type="button" routerLink="/pedidos">
+      Cancelar
+    </button>
+    <button mat-stroked-button type="button" color="warn" (click)="limpiar()">
+      <mat-icon>cleaning_services</mat-icon>
+      Limpiar
+    </button>
+    <button mat-flat-button color="primary" type="submit"
+            [disabled]="form.invalid || loading()">
+      <mat-icon>save</mat-icon>
+      <span>Registrar Pedido</span>
+    </button>
+  </div>
+
+</form>

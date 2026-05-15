@@ -1,0 +1,53 @@
+<div class="sidebar-wrapper">
+
+  <!-- Logo -->
+  <div class="sidebar-logo">
+    <mat-icon>storefront</mat-icon>
+    <span>Calzados<br><strong>D'Lopez</strong></span>
+  </div>
+
+  <!-- Navegación -->
+  <nav class="sidebar-nav">
+    <p class="nav-label">MENÚ PRINCIPAL</p>
+
+    <a class="nav-item" routerLink="/dashboard" routerLinkActive="active" matRipple>
+      <mat-icon>dashboard</mat-icon>
+      <span>Panel</span>
+    </a>
+
+    <a class="nav-item" routerLink="/clientes" routerLinkActive="active" matRipple>
+      <mat-icon>people</mat-icon>
+      <span>Clientes</span>
+    </a>
+
+    <a class="nav-item" routerLink="/productos" routerLinkActive="active" matRipple>
+      <mat-icon>inventory_2</mat-icon>
+      <span>Productos</span>
+    </a>
+
+    <a class="nav-item" routerLink="/pedidos" routerLinkActive="active" matRipple>
+      <mat-icon>receipt_long</mat-icon>
+      <span>Pedidos</span>
+    </a>
+
+    @if (auth.isAdmin()) {
+      <p class="nav-label">ADMINISTRACIÓN</p>
+      <a class="nav-item" routerLink="/usuarios" routerLinkActive="active" matRipple>
+        <mat-icon>manage_accounts</mat-icon>
+        <span>Usuarios</span>
+      </a>
+    }
+  </nav>
+
+  <!-- Footer del sidebar -->
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <mat-icon>account_circle</mat-icon>
+      <div>
+        <p class="user-name">{{ auth.username() }}</p>
+        <p class="user-role">{{ auth.isAdmin() ? 'Administrador' : 'Vendedor' }}</p>
+      </div>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,75 @@
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+
+  h1 { margin: 0; font-size: 26px; color: #1a2f5a; }
+  p  { margin: 4px 0 0; color: #666; }
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.form-card {
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+
+  h3 { margin: 0 0 20px; color: #1a2f5a; }
+}
+
+.full-width {
+  width: 100%;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.resumen {
+  background: #f5f7fa;
+  border-radius: 8px;
+  padding: 16px;
+  margin-top: 8px;
+
+  .resumen-fila {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-size: 14px;
+
+    &.alerta { color: #e65100; }
+    &.saldo   { font-size: 16px; font-weight: 700; color: #1a2f5a; }
+  }
+}
+
+.items-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.item-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+
+  .item-producto { flex: 2; }
+  .item-cantidad { flex: 1; }
+  .item-subtotal {
+    min-width: 90px;
+    text-align: right;
+    font-weight: 600;
+    color: #2e7d32;
+  }
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}

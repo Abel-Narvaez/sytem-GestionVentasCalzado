@@ -1,0 +1,84 @@
+<div class="page-header">
+  <div>
+    <h1>Productos</h1>
+    <p>Catálogo de modelos de calzado</p>
+  </div>
+  <button mat-flat-button color="primary" routerLink="nuevo">
+    <mat-icon>add</mat-icon>
+    Nuevo Producto
+  </button>
+</div>
+
+<!-- Buscador -->
+<mat-form-field appearance="outline" class="buscador">
+  <mat-label>Buscar por modelo o temporada</mat-label>
+  <mat-icon matPrefix>search</mat-icon>
+  <input matInput [ngModel]="busqueda()"
+         (ngModelChange)="busqueda.set($event)"
+         placeholder="Ej: AeroStep o Verano" />
+</mat-form-field>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+<!-- Cards -->
+<div class="productos-grid">
+  @for (p of productosFiltrados(); track p.idProducto) {
+    <mat-card class="producto-card">
+
+      <!-- Imagen -->
+      <div class="card-imagen">
+        @if (p.urlImagen) {
+          <img [src]="p.urlImagen" [alt]="p.modelo" />
+        } @else {
+          <mat-icon class="sin-imagen">inventory_2</mat-icon>
+        }
+      </div>
+
+      <mat-card-content>
+        <div class="card-header">
+          <h3>{{ p.modelo }}</h3>
+          @if (p.stock <= 5) {
+            <span class="badge stock-bajo">Stock bajo</span>
+          }
+        </div>
+        <p class="temporada">{{ p.temporada }}</p>
+
+        <div class="card-datos">
+          <div class="dato">
+            <span class="label">Precio docena</span>
+            <span class="valor precio">S/. {{ p.precioDocena | number:'1.2-2' }}</span>
+          </div>
+          <div class="dato">
+            <span class="label">Stock</span>
+            <span class="valor" [class.texto-rojo]="p.stock <= 5">
+              {{ p.stock }} doc.
+            </span>
+          </div>
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions>
+        <button mat-icon-button color="primary"
+                [routerLink]="['editar', p.idProducto]"
+                matTooltip="Editar">
+          <mat-icon>edit</mat-icon>
+        </button>
+        <button mat-icon-button color="warn"
+                (click)="eliminar(p)"
+                matTooltip="Eliminar">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </mat-card-actions>
+
+    </mat-card>
+  }
+
+  @empty {
+    <div class="sin-datos">
+      <mat-icon>inventory_2</mat-icon>
+      <p>No se encontraron productos</p>
+    </div>
+  }
+</div>

@@ -1,0 +1,78 @@
+<div class="page-header">
+  <button mat-icon-button routerLink="/productos">
+    <mat-icon>arrow_back</mat-icon>
+  </button>
+  <div>
+    <h1>{{ editando() ? 'Editar Producto' : 'Nuevo Producto' }}</h1>
+    <p>{{ editando() ? 'Modifica los datos del producto' : 'Completa los datos para registrar un producto' }}</p>
+  </div>
+</div>
+
+<mat-card class="form-card">
+  <mat-card-content>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Modelo</mat-label>
+        <input matInput formControlName="modelo" />
+        <mat-icon matPrefix>inventory_2</mat-icon>
+        @if (modelo.hasError('required')) {
+          <mat-error>El modelo es obligatorio</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Temporada</mat-label>
+        <input matInput formControlName="temporada" />
+        <mat-icon matPrefix>calendar_month</mat-icon>
+        @if (temporada.hasError('required')) {
+          <mat-error>La temporada es obligatoria</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>URL de imagen (opcional)</mat-label>
+        <input matInput formControlName="urlImagen" />
+        <mat-icon matPrefix>image</mat-icon>
+      </mat-form-field>
+
+      <div class="fila-dos">
+        <mat-form-field appearance="outline">
+          <mat-label>Precio por docena (S/.)</mat-label>
+          <input matInput type="number" formControlName="precioDocena" min="0.01" />
+          <mat-icon matPrefix>attach_money</mat-icon>
+          @if (precioDocena.hasError('required')) {
+            <mat-error>El precio es obligatorio</mat-error>
+          }
+          @if (precioDocena.hasError('min')) {
+            <mat-error>El precio debe ser mayor a 0</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Stock (docenas)</mat-label>
+          <input matInput type="number" formControlName="stock" min="0" />
+          <mat-icon matPrefix>warehouse</mat-icon>
+          @if (stock.hasError('required')) {
+            <mat-error>El stock es obligatorio</mat-error>
+          }
+          @if (stock.hasError('min')) {
+            <mat-error>El stock no puede ser negativo</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="form-actions">
+        <button mat-stroked-button type="button" routerLink="/productos">
+          Cancelar
+        </button>
+        <button mat-flat-button color="primary" type="submit"
+                [disabled]="form.invalid || loading()">
+          <mat-icon>save</mat-icon>
+          <span>{{ editando() ? 'Actualizar' : 'Registrar' }}</span>
+        </button>
+      </div>
+
+    </form>
+  </mat-card-content>
+</mat-card>

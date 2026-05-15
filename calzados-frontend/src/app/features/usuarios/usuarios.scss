@@ -1,0 +1,86 @@
+.page-header {
+  margin-bottom: 28px;
+  h1 { margin: 0; font-size: 28px; color: #1a2f5a; }
+  p  { margin: 4px 0 0; color: #666; }
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.tabla-card, .form-card {
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+
+  mat-card-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+    color: #1a2f5a;
+  }
+
+  table { width: 100%; }
+  th { background: #1a2f5a; color: white; }
+  tr:hover { background: #f5f7fa; }
+}
+
+.panel-derecho {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.password-card {
+  border-left: 4px solid #1565c0;
+}
+
+.user-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  mat-icon { color: #999; font-size: 20px; }
+}
+
+.badge-rol {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+
+  &.admin   { background: #e3f2fd; color: #1565c0; }
+  &.vendedor { background: #e8f5e9; color: #2e7d32; }
+}
+
+.fila-actual {
+  background: #f0f4ff !important;
+}
+
+.full-width {
+  width: 100%;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.btn-submit {
+  margin-top: 8px;
+  height: 48px;
+  font-size: 15px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.sin-datos {
+  text-align: center;
+  padding: 24px;
+  color: #999;
+}

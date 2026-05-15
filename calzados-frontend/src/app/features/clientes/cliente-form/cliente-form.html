@@ -1,0 +1,78 @@
+<div class="page-header">
+  <button mat-icon-button routerLink="/clientes">
+    <mat-icon>arrow_back</mat-icon>
+  </button>
+  <div>
+    <h1>{{ editando() ? 'Editar Cliente' : 'Nuevo Cliente' }}</h1>
+    <p>{{ editando() ? 'Modifica los datos del cliente' : 'Completa los datos para registrar un cliente' }}</p>
+  </div>
+</div>
+
+<mat-card class="form-card">
+  <mat-card-content>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+
+      <!-- Nombre -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Nombre completo</mat-label>
+        <input matInput formControlName="nombre" />
+        <mat-icon matPrefix>person</mat-icon>
+        @if (nombre.hasError('required')) {
+          <mat-error>El nombre es obligatorio</mat-error>
+        }
+        @if (nombre.hasError('maxlength')) {
+          <mat-error>Máximo 100 caracteres</mat-error>
+        }
+      </mat-form-field>
+
+      <!-- Tipo de documento -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Tipo de documento</mat-label>
+        <mat-select formControlName="tipoDocumento">
+          <mat-option value="DNI">DNI (8 dígitos)</mat-option>
+          <mat-option value="RUC">RUC (11 dígitos)</mat-option>
+        </mat-select>
+        <mat-icon matPrefix>badge</mat-icon>
+        @if (tipoDocumento.hasError('required')) {
+          <mat-error>Selecciona el tipo de documento</mat-error>
+        }
+      </mat-form-field>
+
+      <!-- Número de documento -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Número de documento</mat-label>
+        <input matInput formControlName="numeroDocumento"
+               [maxlength]="tipoDocumento.value === 'RUC' ? 11 : 8" />
+        <mat-icon matPrefix>numbers</mat-icon>
+        @if (numeroDocumento.hasError('required')) {
+          <mat-error>El número de documento es obligatorio</mat-error>
+        }
+        @if (numeroDocumento.hasError('minlength')) {
+          <mat-error>
+            {{ tipoDocumento.value === 'RUC' ? 'El RUC debe tener 11 dígitos' : 'El DNI debe tener 8 dígitos' }}
+          </mat-error>
+        }
+      </mat-form-field>
+
+      <!-- Teléfono -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Teléfono (opcional)</mat-label>
+        <input matInput formControlName="telefono" />
+        <mat-icon matPrefix>phone</mat-icon>
+      </mat-form-field>
+
+      <!-- Botones -->
+      <div class="form-actions">
+        <button mat-stroked-button type="button" routerLink="/clientes">
+          Cancelar
+        </button>
+        <button mat-flat-button color="primary" type="submit"
+                [disabled]="form.invalid || loading()">
+          <mat-icon>save</mat-icon>
+          <span>{{ editando() ? 'Actualizar' : 'Registrar' }}</span>
+        </button>
+      </div>
+
+    </form>
+  </mat-card-content>
+</mat-card>

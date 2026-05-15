@@ -1,0 +1,51 @@
+<mat-toolbar color="primary" class="navbar">
+
+  <!-- Logo -->
+  <span class="brand" routerLink="/dashboard">
+    <mat-icon>storefront</mat-icon>
+    Calzados D'Lopez
+  </span>
+
+  <!-- Links de navegación -->
+  <nav class="nav-links">
+    <a mat-button routerLink="/dashboard" routerLinkActive="active-link">
+      <mat-icon>dashboard</mat-icon> Dashboard
+    </a>
+    <a mat-button routerLink="/clientes" routerLinkActive="active-link">
+      <mat-icon>people</mat-icon> Clientes
+    </a>
+    <a mat-button routerLink="/productos" routerLinkActive="active-link">
+      <mat-icon>inventory_2</mat-icon> Productos
+    </a>
+    <a mat-button routerLink="/pedidos" routerLinkActive="active-link">
+      <mat-icon>receipt_long</mat-icon> Pedidos
+    </a>
+    @if (auth.isAdmin()) {
+    <a mat-button routerLink="/usuarios" routerLinkActive="active-link">
+      <mat-icon>manage_accounts</mat-icon> Usuarios
+    </a>
+}
+  </nav>
+
+  <span class="spacer"></span>
+
+  <!-- Menú de usuario -->
+  <button mat-button [matMenuTriggerFor]="userMenu">
+    <mat-icon>account_circle</mat-icon>
+    {{ auth.username() }}
+    <mat-icon>arrow_drop_down</mat-icon>
+  </button>
+
+  <mat-menu #userMenu="matMenu">
+    <div class="user-info">
+      <strong>{{ auth.username() }}</strong>
+      <small>{{ auth.isAdmin() ? 'Administrador' : 'Vendedor' }}</small>
+    </div>
+    <mat-divider />
+    <button mat-menu-item (click)="auth.logout()">
+      <mat-icon>logout</mat-icon>
+      Cerrar sesión
+    </button>
+  </mat-menu>
+
+</mat-toolbar>

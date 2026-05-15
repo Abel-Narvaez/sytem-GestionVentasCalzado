@@ -1,0 +1,56 @@
+<div class="login-wrapper">
+  <mat-card class="login-card">
+
+    <mat-card-header>
+      <div class="login-logo">
+        <mat-icon>storefront</mat-icon>
+      </div>
+      <mat-card-title>Calzados D'Lopez</mat-card-title>
+      <mat-card-subtitle>Inicia sesión para continuar</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Usuario</mat-label>
+          <input matInput formControlName="username" autocomplete="username" />
+          <mat-icon matPrefix>person</mat-icon>
+          @if (username.hasError('required')) {
+            <mat-error>El usuario es obligatorio</mat-error>
+          }
+          @if (username.hasError('minlength')) {
+            <mat-error>Mínimo 3 caracteres</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Contraseña</mat-label>
+          <input matInput formControlName="password"
+                 [type]="mostrarPass ? 'text' : 'password'"
+                 autocomplete="current-password" />
+          <mat-icon matPrefix>lock</mat-icon>
+          <button mat-icon-button matSuffix type="button"
+                  (click)="mostrarPass = !mostrarPass">
+            <mat-icon>{{ mostrarPass ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          @if (password.hasError('required')) {
+            <mat-error>La contraseña es obligatoria</mat-error>
+          }
+          @if (password.hasError('minlength')) {
+            <mat-error>Mínimo 6 caracteres</mat-error>
+          }
+        </mat-form-field>
+
+        <button mat-flat-button color="primary" type="submit"
+                class="full-width submit-btn"
+                [disabled]="form.invalid || loading">
+          <mat-spinner *ngIf="loading" diameter="22" />
+          <span *ngIf="!loading">Ingresar</span>
+        </button>
+
+      </form>
+    </mat-card-content>
+
+  </mat-card>
+</div>

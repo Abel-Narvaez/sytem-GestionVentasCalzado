@@ -1,0 +1,194 @@
+<div class="page-header">
+  <div>
+    <h1>Gestión de Usuarios</h1>
+    <p>Administra los usuarios del sistema</p>
+  </div>
+</div>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+<div class="layout">
+
+  <!-- Lista de usuarios -->
+  <mat-card class="tabla-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>group</mat-icon>
+        Usuarios registrados
+      </mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <table mat-table [dataSource]="usuarios()">
+
+        <ng-container matColumnDef="username">
+          <th mat-header-cell *matHeaderCellDef>Usuario</th>
+          <td mat-cell *matCellDef="let u">
+            <div class="user-cell">
+              <mat-icon>account_circle</mat-icon>
+              <strong>{{ u.username }}</strong>
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="role">
+          <th mat-header-cell *matHeaderCellDef>Rol</th>
+          <td mat-cell *matCellDef="let u">
+            <span class="badge-rol" [class.admin]="u.role === 'ADMIN'"
+                                    [class.vendedor]="u.role === 'VENDEDOR'">
+              {{ u.role === 'ADMIN' ? 'Administrador' : 'Vendedor' }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef>Acciones</th>
+          <td mat-cell *matCellDef="let u">
+            <button mat-icon-button color="primary"
+                    (click)="editarPassword(u)"
+                    matTooltip="Cambiar contraseña">
+              <mat-icon>key</mat-icon>
+            </button>
+            <button mat-icon-button color="warn"
+                    (click)="eliminar(u)"
+                    [disabled]="u.username === usuarioActual"
+                    matTooltip="Eliminar usuario">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+        <tr mat-row *matRowDef="let row; columns: columnas;"
+            [class.fila-actual]="row.username === usuarioActual"></tr>
+
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell sin-datos" colspan="3">No hay usuarios</td>
+        </tr>
+
+      </table>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Panel derecho -->
+  <div class="panel-derecho">
+
+    <!-- Formulario cambiar contraseña -->
+    @if (usuarioEditando()) {
+      <mat-card class="form-card password-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>key</mat-icon>
+            Cambiar contraseña — {{ usuarioEditando()!.username }}
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <form [formGroup]="formPassword" (ngSubmit)="guardarPassword()">
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Nueva contraseña</mat-label>
+              <input matInput formControlName="passwordNueva"
+                     [type]="mostrarPassCambio() ? 'text' : 'password'" />
+              <mat-icon matPrefix>lock</mat-icon>
+              <button mat-icon-button matSuffix type="button"
+                      (click)="mostrarPassCambio.set(!mostrarPassCambio())">
+                <mat-icon>{{ mostrarPassCambio() ? 'visibility_off' : 'visibility' }}</mat-icon>
+              </button>
+              @if (passwordNueva.hasError('minlength')) {
+                <mat-error>Mínimo 6 caracteres</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Confirmar contraseña</mat-label>
+              <input matInput formControlName="passwordConfirm"
+                     [type]="mostrarPassCambio() ? 'text' : 'password'" />
+              <mat-icon matPrefix>lock_reset</mat-icon>
+              @if (passwordConfirm.hasError('minlength')) {
+                <mat-error>Mínimo 6 caracteres</mat-error>
+              }
+            </mat-form-field>
+
+            <div class="form-actions">
+              <button mat-stroked-button type="button" (click)="cancelarEdicion()">
+                Cancelar
+              </button>
+              <button mat-flat-button color="primary" type="submit"
+                      [disabled]="formPassword.invalid || loadingForm()">
+                <mat-icon>save</mat-icon>
+                Guardar
+              </button>
+            </div>
+
+          </form>
+        </mat-card-content>
+      </mat-card>
+    }
+
+    <!-- Formulario nuevo usuario -->
+    <mat-card class="form-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>person_add</mat-icon>
+          Nuevo Usuario
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <form [formGroup]="formNuevo" (ngSubmit)="registrarUsuario()">
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Nombre de usuario</mat-label>
+            <input matInput formControlName="username" autocomplete="off" />
+            <mat-icon matPrefix>person</mat-icon>
+            @if (username.hasError('required')) {
+              <mat-error>El usuario es obligatorio</mat-error>
+            }
+            @if (username.hasError('minlength')) {
+              <mat-error>Mínimo 3 caracteres</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Contraseña</mat-label>
+            <input matInput formControlName="password"
+                   [type]="mostrarPass() ? 'text' : 'password'"
+                   autocomplete="new-password" />
+            <mat-icon matPrefix>lock</mat-icon>
+            <button mat-icon-button matSuffix type="button"
+                    (click)="mostrarPass.set(!mostrarPass())">
+              <mat-icon>{{ mostrarPass() ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            @if (password.hasError('required')) {
+              <mat-error>La contraseña es obligatoria</mat-error>
+            }
+            @if (password.hasError('minlength')) {
+              <mat-error>Mínimo 6 caracteres</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Rol</mat-label>
+            <mat-select formControlName="role">
+              <mat-option value="ADMIN">Administrador</mat-option>
+              <mat-option value="VENDEDOR">Vendedor</mat-option>
+            </mat-select>
+            <mat-icon matPrefix>badge</mat-icon>
+            @if (role.hasError('required')) {
+              <mat-error>Selecciona un rol</mat-error>
+            }
+          </mat-form-field>
+
+          <button mat-flat-button color="primary" type="submit"
+                  class="full-width btn-submit"
+                  [disabled]="formNuevo.invalid || loadingForm()">
+            <mat-icon>save</mat-icon>
+            <span>Crear Usuario</span>
+          </button>
+
+        </form>
+      </mat-card-content>
+    </mat-card>
+
+  </div>
+</div>
