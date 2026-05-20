@@ -19,4 +19,6 @@ public interface IProductoService {
     ProductoResponseDTO actualizar(Integer id, ProductoRequestDTO request);
 
     void eliminar(Integer id);
+    
+    ProductoResponseDTO obtenerPorId(Integer id);
 }

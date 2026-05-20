@@ -50,6 +50,12 @@ public class ProductoController {
     public ResponseEntity<List<ProductoResponseDTO>> listar() {
         return ResponseEntity.ok(productoService.listarCatalogo());
     }
+    
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
+    public ResponseEntity<ProductoResponseDTO> obtenerPorId(@PathVariable Integer id) {
+        return ResponseEntity.ok(productoService.obtenerPorId(id));
+    }
 
     // PUT /api/v1/productos/{id} — solo ADMIN
     @PutMapping("/{id}")

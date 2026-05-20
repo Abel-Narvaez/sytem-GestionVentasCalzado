@@ -42,7 +42,7 @@ public class PedidoController {
     }
 
     @PatchMapping("/{id}/estado")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'VENDEDOR')")
     public ResponseEntity<PedidoResponseDTO> actualizarEstado(
             @PathVariable Integer id,
             @RequestParam String nuevoEstado) {

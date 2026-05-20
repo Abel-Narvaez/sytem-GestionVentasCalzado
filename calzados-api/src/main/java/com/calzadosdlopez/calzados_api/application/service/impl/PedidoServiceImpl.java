@@ -10,7 +10,9 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import org.modelmapper.ModelMapper;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,36 +26,40 @@ import com.calzadosdlopez.calzados_api.domain.entity.EstadoPedido;
 import com.calzadosdlopez.calzados_api.domain.entity.ItemPedido;
 import com.calzadosdlopez.calzados_api.domain.entity.Pedido;
 import com.calzadosdlopez.calzados_api.domain.entity.Producto;
+import com.calzadosdlopez.calzados_api.domain.entity.Usuario;
 import com.calzadosdlopez.calzados_api.domain.exception.BusinessRuleException;
 import com.calzadosdlopez.calzados_api.domain.exception.ResourceNotFoundException;
 import com.calzadosdlopez.calzados_api.domain.service.PedidoValidator;
 import com.calzadosdlopez.calzados_api.infrastructure.persistence.ClienteRepository;
 import com.calzadosdlopez.calzados_api.infrastructure.persistence.PedidoRepository;
 import com.calzadosdlopez.calzados_api.infrastructure.persistence.ProductoRepository;
-
+import com.calzadosdlopez.calzados_api.infrastructure.persistence.UsuarioRepository;
+import org.modelmapper.ModelMapper;
 import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
 public class PedidoServiceImpl implements IPedidoService {
 
-    private final PedidoRepository pedidoRepo;
-    private final ClienteRepository clienteRepo;
+    private final PedidoRepository   pedidoRepo;
+    private final ClienteRepository  clienteRepo;
     private final ProductoRepository productoRepo;
-    private final ModelMapper modelMapper;
-    private final PedidoValidator pedidoValidator;
+    private final ModelMapper        modelMapper;
+    private final PedidoValidator    pedidoValidator;
+    private final UsuarioRepository  usuarioRepo;
 
     @Override
     @Transactional
     public PedidoResponseDTO registrar(PedidoRequestDTO dto) {
 
+        // Validar productos duplicados
         Set<Integer> vistos = new HashSet<>();
         for (ItemPedidoRequestDTO item : dto.getItems()) {
             if (!vistos.add(item.getIdProducto())) {
                 throw new BusinessRuleException(
                         "El producto con ID " + item.getIdProducto()
-                        + " aparece más de una vez en el pedido. "
-                        + "Combine las cantidades en un único ítem.");
+                                + " aparece más de una vez en el pedido. "
+                                + "Combine las cantidades en un único ítem.");
             }
         }
 
@@ -61,12 +67,21 @@ public class PedidoServiceImpl implements IPedidoService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Cliente no encontrado con ID: " + dto.getClienteId()));
 
+        // Extraer usuario autenticado del token JWT
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String usernameActual = auth.getName();
+        Usuario usuarioActual = usuarioRepo.findByUsername(usernameActual)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Usuario autenticado no encontrado: " + usernameActual));
+
         Pedido pedido = Pedido.builder()
                 .cliente(cliente)
                 .fechaRegistro(LocalDateTime.now())
                 .fechaEntregaPactada(dto.getFechaEntregaPactada())
                 .estado(EstadoPedido.PENDIENTE)
                 .adelantoPago(dto.getAdelantoPago())
+                .registradoPor(usuarioActual)
+                .comentario(dto.getComentario())
                 .items(new ArrayList<>())
                 .build();
 
@@ -80,8 +95,8 @@ public class PedidoServiceImpl implements IPedidoService {
             if (producto.getStock() < itemDto.getCantidadDocenas()) {
                 throw new BusinessRuleException(
                         "Stock insuficiente para el modelo '" + producto.getModelo()
-                        + "'. Disponible: " + producto.getStock()
-                        + " docena(s), solicitado: " + itemDto.getCantidadDocenas());
+                                + "'. Disponible: " + producto.getStock()
+                                + " docena(s), solicitado: " + itemDto.getCantidadDocenas());
             }
 
             BigDecimal cantidad = new BigDecimal(itemDto.getCantidadDocenas());
@@ -117,13 +132,16 @@ public class PedidoServiceImpl implements IPedidoService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Pedido no encontrado con ID: " + idPedido));
 
+        // Validar que el usuario tiene permiso para modificar este pedido
+        validarAcceso(pedido);
+
         EstadoPedido nuevoEstado;
         try {
             nuevoEstado = EstadoPedido.valueOf(nuevoEstadoStr.toUpperCase());
         } catch (IllegalArgumentException e) {
             throw new BusinessRuleException(
                     "Estado inválido: '" + nuevoEstadoStr + "'. Estados válidos: "
-                    + Arrays.toString(EstadoPedido.values()));
+                            + Arrays.toString(EstadoPedido.values()));
         }
 
         pedidoValidator.validarTransicion(pedido.getEstado(), nuevoEstado);
@@ -135,9 +153,6 @@ public class PedidoServiceImpl implements IPedidoService {
             clienteRepo.save(cliente);
         }
 
-        // CORRECCIÓN: al anular un pedido se restaura el stock de cada producto.
-        // Sin esto, el inventario quedaba reducido permanentemente aunque el pedido
-        // nunca se produjera ni entregara.
         if (nuevoEstado == EstadoPedido.ANULADO) {
             for (ItemPedido item : pedido.getItems()) {
                 Producto producto = item.getProducto();
@@ -158,7 +173,7 @@ public class PedidoServiceImpl implements IPedidoService {
         } catch (IllegalArgumentException e) {
             throw new BusinessRuleException(
                     "Estado inválido: '" + estadoStr + "'. Estados válidos: "
-                    + Arrays.toString(EstadoPedido.values()));
+                            + Arrays.toString(EstadoPedido.values()));
         }
 
         return pedidoRepo.findAllByEstado(estado).stream()
@@ -174,6 +189,27 @@ public class PedidoServiceImpl implements IPedidoService {
                 .collect(Collectors.toList());
     }
 
+    // ─── Validación de acceso ─────────────────────────────────────────────────
+
+    private void validarAcceso(Pedido pedido) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String usernameActual = auth.getName();
+        String roleActual     = auth.getAuthorities().stream()
+                .findFirst()
+                .map(GrantedAuthority::getAuthority)
+                .orElse("");
+
+        boolean esAdmin   = roleActual.equals("ROLE_ADMIN");
+        boolean esCreador = pedido.getRegistradoPor() != null &&
+                pedido.getRegistradoPor().getUsername().equals(usernameActual);
+
+        if (!esAdmin && !esCreador) {
+            throw new BusinessRuleException(
+                    "No tienes permiso para modificar este pedido."
+            );
+        }
+    }
+
     // ─── Conversión usando ModelMapper ────────────────────────────────────────
 
     private PedidoResponseDTO convertToResponseDTO(Pedido pedido) {
@@ -186,6 +222,12 @@ public class PedidoServiceImpl implements IPedidoService {
                     pedido.getCliente().esNuevo()
             ));
         }
+
+        if (pedido.getRegistradoPor() != null) {
+            response.setRegistradoPor(pedido.getRegistradoPor().getUsername());
+        }
+
+        response.setComentario(pedido.getComentario());
 
         if (pedido.getItems() != null) {
             List<ItemPedidoResponseDTO> detalles = pedido.getItems().stream()

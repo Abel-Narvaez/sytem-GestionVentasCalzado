@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 @Data
@@ -18,6 +19,11 @@ public class PedidoRequestDTO {
 
     @NotNull(message = "El adelanto es obligatorio")
     private BigDecimal adelantoPago;
+    
+	 // Opcional — el vendedor puede agregar notas sobre el pedido
+	 // talla, color, personalización, instrucciones especiales, etc.
+	 @Size(max = 500, message = "El comentario no puede superar los 500 caracteres")
+	 private String comentario;
 
     // CORRECCIÓN: @FutureOrPresent sin @NotNull es ignorado por Bean Validation
     // cuando el valor es null, permitiendo crear pedidos sin fecha de entrega.

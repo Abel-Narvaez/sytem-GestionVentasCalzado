@@ -22,6 +22,11 @@ public class PedidoResponseDTO {
     // CORRECCIÓN: campo existente pero que nunca se asignaba en convertToResponseDTO().
     // Ahora PedidoServiceImpl lo calcula con PedidoValidator.calcularAdelantoRequerido().
     private BigDecimal adelantoRequerido;
+ // Quién registró el pedido
+    private String registradoPor;
+
+    // Comentario o descripción adicional
+    private String comentario;
 
     private BigDecimal adelantoPago;
     private String estado;

@@ -37,6 +37,15 @@ public class ProductoServiceImpl implements IProductoService {
                 .map(p -> modelMapper.map(p, ProductoResponseDTO.class))
                 .collect(Collectors.toList());
     }
+    
+    @Override
+    @Transactional(readOnly = true)
+    public ProductoResponseDTO obtenerPorId(Integer id) {
+        Producto producto = productoRepo.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Producto no encontrado con ID: " + id));
+        return modelMapper.map(producto, ProductoResponseDTO.class);
+    }
 
     @Override
     @Transactional
