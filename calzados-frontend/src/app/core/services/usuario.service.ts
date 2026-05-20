@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AuthResponse } from '../models/auth.model';
+import { environment } from '../../../environments/environment';
 
 export interface RegisterRequest {
   username: string;
@@ -18,8 +19,8 @@ export interface UsuarioResponse {
 @Injectable({ providedIn: 'root' })
 export class UsuarioService {
   private http     = inject(HttpClient);
-  private urlAuth  = '/api/v1/auth';
-  private urlUsers = '/api/v1/usuarios';
+  private urlAuth  = `${environment.apiUrl}/api/v1/auth`;
+  private urlUsers = `${environment.apiUrl}/api/v1/usuarios`;
 
   registrar(req: RegisterRequest): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.urlAuth}/register`, req);

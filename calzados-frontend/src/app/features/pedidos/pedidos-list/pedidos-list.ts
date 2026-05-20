@@ -1,6 +1,5 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
 import { MatTableModule } from '@angular/material/table';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -17,12 +16,13 @@ import { PedidoResponse, EstadoPedido } from '../../../core/models/pedido.model'
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { finalize, filter, switchMap } from 'rxjs';
 
+// ← ELIMINADO: RouterLink — no se usa en el template
+
 @Component({
   selector: 'app-pedidos-list',
   standalone: true,
   imports: [
     CommonModule,
-    RouterLink,
     FormsModule,
     MatTableModule,
     MatButtonModule,
@@ -32,6 +32,7 @@ import { finalize, filter, switchMap } from 'rxjs';
     MatTooltipModule,
     MatSelectModule,
     MatFormFieldModule,
+    // ← ELIMINADO: RouterLink
   ],
   templateUrl: './pedidos-list.html',
   styleUrl: './pedidos-list.scss'
@@ -45,7 +46,18 @@ export class PedidosListComponent implements OnInit {
   loading  = signal(false);
   filtro   = signal<EstadoPedido | 'TODOS'>('TODOS');
 
-  columnas = ['id', 'cliente', 'costoTotal', 'adelanto', 'fechaEntrega', 'estado', 'acciones'];
+  // ← CORREGIDO: columnas alineadas exactamente con los matColumnDef del HTML
+  columnas = [
+    'id',
+    'cliente',
+    'registradoPor',  // ← NUEVO
+    'comentario',     // ← NUEVO
+    'costoTotal',
+    'adelanto',
+    'fechaEntrega',
+    'estado',
+    'acciones'
+  ];
 
   estados: { valor: EstadoPedido | 'TODOS', label: string }[] = [
     { valor: 'TODOS',         label: 'Todos' },
@@ -57,7 +69,6 @@ export class PedidosListComponent implements OnInit {
     { valor: 'ANULADO',       label: 'Anulado' },
   ];
 
-  // Transiciones permitidas por estado
   transiciones: Record<string, EstadoPedido[]> = {
     'PENDIENTE':     ['REGISTRADO', 'ANULADO'],
     'REGISTRADO':    ['PAGADO', 'ANULADO'],

@@ -69,6 +69,7 @@ export class PedidoFormComponent implements OnInit {
     clienteId:           [null as number | null, Validators.required],
     fechaEntregaPactada: [null as Date | null,   Validators.required],
     adelantoPago:        [null as number | null, [Validators.required, Validators.min(0)]],
+    comentario:          [''],   // ← NUEVO: sin validadores porque es opcional
     items: this.fb.array([])
   });
 
@@ -157,6 +158,18 @@ export class PedidoFormComponent implements OnInit {
   submit(): void {
     if (this.form.invalid) return;
 
+    // Validación de duplicados
+    const ids = this.items.value.map((i: any) => i.idProducto);
+    const hayDuplicados = new Set(ids).size !== ids.length;
+    if (hayDuplicados) {
+      this.snack.open(
+        'Hay productos duplicados. Combine las cantidades en un único ítem.',
+        'OK',
+        { duration: 4000 }
+      );
+      return;
+    }
+
     const adelanto = +(this.form.value.adelantoPago ?? 0);
     if (adelanto < this.adelantoMinimo()) {
       this.snack.open(
@@ -173,6 +186,7 @@ export class PedidoFormComponent implements OnInit {
       clienteId:           this.form.value.clienteId!,
       adelantoPago:        adelanto,
       fechaEntregaPactada: fecha.toISOString().slice(0, 19),
+      comentario:          this.form.value.comentario || undefined, // ← NUEVO: undefined si vacío para que el backend lo guarde como null
       items: this.items.value.map((i: any) => ({
         idProducto:      +i.idProducto,
         cantidadDocenas: +i.cantidadDocenas,

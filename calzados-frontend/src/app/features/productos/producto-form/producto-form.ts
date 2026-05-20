@@ -41,13 +41,14 @@ export class ProductoFormComponent implements OnInit {
   form = this.fb.group({
     modelo:      ['', [Validators.required, Validators.maxLength(150)]],
     temporada:   ['', [Validators.required, Validators.maxLength(150)]],
-    urlImagen:   [''],
+    urlImagen: ['', [Validators.required]],
     precioDocena:['', [Validators.required, Validators.min(0.01)]],
     stock:       ['', [Validators.required, Validators.min(0)]],
   });
 
   get modelo()       { return this.form.get('modelo')!; }
   get temporada()    { return this.form.get('temporada')!; }
+  get urlImagen()    { return this.form.get('urlImagen')!; }
   get precioDocena() { return this.form.get('precioDocena')!; }
   get stock()        { return this.form.get('stock')!; }
 
@@ -57,11 +58,10 @@ export class ProductoFormComponent implements OnInit {
       this.editando.set(true);
       this.productoId = +id;
       this.loading.set(true);
-      this.service.getAll().pipe(
+      this.service.getById(this.productoId).pipe(
         finalize(() => this.loading.set(false))
-      ).subscribe(productos => {
-        const p = productos.find(x => x.idProducto === this.productoId);
-        if (p) {
+      ).subscribe({
+        next: p => {
           this.form.patchValue({
             modelo:       p.modelo,
             temporada:    p.temporada,
@@ -69,6 +69,10 @@ export class ProductoFormComponent implements OnInit {
             precioDocena: p.precioDocena as any,
             stock:        p.stock as any,
           });
+        },
+        error: () => {
+          this.snack.open('Producto no encontrado', 'OK', { duration: 3000 });
+          this.router.navigate(['/productos']);
         }
       });
     }

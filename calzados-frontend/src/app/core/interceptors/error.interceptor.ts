@@ -13,11 +13,10 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
       if (err.status === 401) {
         auth.logout();
       }
-      const mensaje = err.error?.mensaje ?? 'Error de comunicación con el servidor';
-      snack.open(mensaje, 'Cerrar', {
-        duration: 4000,
-        panelClass: ['snack-error']
-      });
+      const mensaje =
+        err.error?.mensaje ??
+        err.error?.errors?.[0]?.defaultMessage ??
+        'Error de comunicación con el servidor';
       return throwError(() => err);
     })
   );

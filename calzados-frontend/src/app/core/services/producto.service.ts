@@ -2,14 +2,19 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ProductoRequest, ProductoResponse } from '../models/producto.model';
+import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class ProductoService {
   private http = inject(HttpClient);
-  private url  = '/api/v1/productos';
+  private url  = `${environment.apiUrl}/api/v1/productos`;
 
   getAll(): Observable<ProductoResponse[]> {
     return this.http.get<ProductoResponse[]>(this.url);
+  }
+
+  getById(id: number): Observable<ProductoResponse> {
+    return this.http.get<ProductoResponse>(`${this.url}/${id}`);
   }
 
   create(req: ProductoRequest): Observable<ProductoResponse> {

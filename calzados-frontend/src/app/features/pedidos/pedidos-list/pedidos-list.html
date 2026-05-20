@@ -1,7 +1,14 @@
+<!-- Header con icono referencial -->
 <div class="page-header">
-  <div>
-    <h1>Pedidos</h1>
-    <p>Gestión y seguimiento de pedidos</p>
+  <div class="header-left">
+    <!-- ← NUEVO: icono referencial de la vista -->
+    <div class="header-icon">
+      <mat-icon>receipt_long</mat-icon>
+    </div>
+    <div>
+      <h1>Pedidos</h1>
+      <p>Gestión y seguimiento de pedidos</p>
+    </div>
   </div>
   <button mat-flat-button color="primary" routerLink="nuevo">
     <mat-icon>add_shopping_cart</mat-icon>
@@ -12,7 +19,7 @@
 <!-- Filtro por estado -->
 <mat-form-field appearance="outline" class="filtro">
   <mat-label>Filtrar por estado</mat-label>
-  <mat-select [(ngModel)]="filtro" (ngModelChange)="filtro.set($event); onFiltroChange()">
+  <mat-select [ngModel]="filtro()" (ngModelChange)="filtro.set($event); onFiltroChange()">
     @for (e of estados; track e.valor) {
       <mat-option [value]="e.valor">{{ e.label }}</mat-option>
     }
@@ -23,60 +30,127 @@
   <mat-progress-bar mode="indeterminate" />
 }
 
-<!-- Tabla -->
 <div class="table-container">
   <table mat-table [dataSource]="pedidos()">
 
+    <!-- # -->
     <ng-container matColumnDef="id">
       <th mat-header-cell *matHeaderCellDef>#</th>
-      <td mat-cell *matCellDef="let p">{{ p.idPedido }}</td>
-    </ng-container>
-
-    <ng-container matColumnDef="cliente">
-      <th mat-header-cell *matHeaderCellDef>Cliente</th>
-      <td mat-cell *matCellDef="let p"><strong>{{ p.nombreCliente }}</strong></td>
-    </ng-container>
-
-    <ng-container matColumnDef="costoTotal">
-      <th mat-header-cell *matHeaderCellDef>Costo Total</th>
-      <td mat-cell *matCellDef="let p">S/. {{ p.costoTotal | number:'1.2-2' }}</td>
-    </ng-container>
-
-    <ng-container matColumnDef="adelanto">
-      <th mat-header-cell *matHeaderCellDef>Adelanto</th>
-      <td mat-cell *matCellDef="let p">S/. {{ p.adelantoPago | number:'1.2-2' }}</td>
-    </ng-container>
-
-    <ng-container matColumnDef="fechaEntrega">
-      <th mat-header-cell *matHeaderCellDef>Fecha Entrega</th>
       <td mat-cell *matCellDef="let p">
-        {{ p.fechaEntregaPactada | date:'dd/MM/yyyy' }}
+        <strong style="color:#1565c0">#{{ p.idPedido }}</strong>
       </td>
     </ng-container>
 
+    <!-- Cliente -->
+    <ng-container matColumnDef="cliente">
+      <th mat-header-cell *matHeaderCellDef>Cliente</th>
+      <td mat-cell *matCellDef="let p">
+        <div style="display:flex; align-items:center; gap:8px">
+          <mat-icon style="font-size:18px; color:#94a3b8; width:18px; height:18px">
+            person
+          </mat-icon>
+          <strong>{{ p.nombreCliente }}</strong>
+        </div>
+      </td>
+    </ng-container>
+
+    <!-- Registrado por — NUEVO con avatar chip -->
+    <ng-container matColumnDef="registradoPor">
+      <th mat-header-cell *matHeaderCellDef>Registrado por</th>
+      <td mat-cell *matCellDef="let p">
+        @if (p.registradoPor) {
+          <!-- ← chip con avatar de inicial -->
+          <span class="chip-usuario">
+            <span class="avatar">{{ p.registradoPor.charAt(0) }}</span>
+            {{ p.registradoPor }}
+          </span>
+        } @else {
+          <span class="chip-usuario sin-usuario">
+            <mat-icon style="font-size:14px; width:14px; height:14px">person_off</mat-icon>
+            Sin asignar
+          </span>
+        }
+      </td>
+    </ng-container>
+
+    <!-- Comentario — NUEVO con tooltip elegante -->
+    <ng-container matColumnDef="comentario">
+      <th mat-header-cell *matHeaderCellDef>Comentario</th>
+      <td mat-cell *matCellDef="let p">
+        @if (p.comentario) {
+          <span class="comentario-celda"
+                [matTooltip]="p.comentario"
+                matTooltipPosition="above">
+            <mat-icon>sticky_note_2</mat-icon>
+            {{ p.comentario | slice:0:25 }}{{ p.comentario.length > 25 ? '...' : '' }}
+          </span>
+        } @else {
+          <span class="sin-comentario">—</span>
+        }
+      </td>
+    </ng-container>
+
+    <!-- Costo Total -->
+    <ng-container matColumnDef="costoTotal">
+      <th mat-header-cell *matHeaderCellDef>Costo Total</th>
+      <td mat-cell *matCellDef="let p">
+        <strong>S/. {{ p.costoTotal | number:'1.2-2' }}</strong>
+      </td>
+    </ng-container>
+
+    <!-- Adelanto -->
+    <ng-container matColumnDef="adelanto">
+      <th mat-header-cell *matHeaderCellDef>Adelanto</th>
+      <td mat-cell *matCellDef="let p">
+        S/. {{ p.adelantoPago | number:'1.2-2' }}
+      </td>
+    </ng-container>
+
+    <!-- Fecha Entrega -->
+    <ng-container matColumnDef="fechaEntrega">
+      <th mat-header-cell *matHeaderCellDef>Fecha Entrega</th>
+      <td mat-cell *matCellDef="let p">
+        <div style="display:flex; align-items:center; gap:6px">
+          <mat-icon style="font-size:15px; color:#94a3b8; width:15px; height:15px">
+            event
+          </mat-icon>
+          {{ p.fechaEntregaPactada | date:'dd/MM/yyyy' }}
+        </div>
+      </td>
+    </ng-container>
+
+    <!-- Estado — badge mejorado -->
     <ng-container matColumnDef="estado">
       <th mat-header-cell *matHeaderCellDef>Estado</th>
       <td mat-cell *matCellDef="let p">
         <span class="badge-estado"
-              [style.background]="colorEstado(p.estado) + '22'"
-              [style.color]="colorEstado(p.estado)">
-          {{ p.estado }}
+              [style.background]="colorEstado(p.estado) + '18'"
+              [style.color]="colorEstado(p.estado)"
+              [style.border-color]="colorEstado(p.estado) + '60'">
+          {{ p.estado | titlecase }}
         </span>
       </td>
     </ng-container>
 
+    <!-- Acciones — botones más claros -->
     <ng-container matColumnDef="acciones">
       <th mat-header-cell *matHeaderCellDef>Acciones</th>
       <td mat-cell *matCellDef="let p">
-        <!-- Botones de transición de estado -->
         @for (sig of siguientesEstados(p.estado); track sig) {
           <button mat-stroked-button
+                  class="btn-estado"
                   [style.color]="colorEstado(sig)"
                   [style.border-color]="colorEstado(sig)"
-                  class="btn-estado"
+                  [style.background]="colorEstado(sig) + '10'"
                   (click)="cambiarEstado(p, sig)"
-                  [matTooltip]="'Pasar a ' + sig">
-            {{ sig === 'ANULADO' ? 'Anular' : sig }}
+                  [matTooltip]="'Cambiar a: ' + sig">
+            @if (sig === 'ANULADO') {
+              <mat-icon style="font-size:14px;width:14px;height:14px">cancel</mat-icon>
+              Anular
+            } @else {
+              <mat-icon style="font-size:14px;width:14px;height:14px">arrow_forward</mat-icon>
+              {{ sig | titlecase }}
+            }
           </button>
         }
         @if (siguientesEstados(p.estado).length === 0) {
@@ -90,6 +164,9 @@
 
     <tr class="mat-row" *matNoDataRow>
       <td class="mat-cell sin-datos" [colSpan]="columnas.length">
+        <mat-icon style="font-size:40px;width:40px;height:40px;color:#d1d5db;display:block;margin:0 auto 8px">
+          inbox
+        </mat-icon>
         No hay pedidos registrados
       </td>
     </tr>

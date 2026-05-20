@@ -56,6 +56,21 @@
           }
         </mat-form-field>
 
+        <!-- ← NUEVO: campo de comentario opcional con contador de caracteres -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Comentario (opcional)</mat-label>
+          <textarea matInput
+                    formControlName="comentario"
+                    rows="3"
+                    maxlength="500"
+                    placeholder="Observaciones, instrucciones especiales...">
+          </textarea>
+          <mat-icon matPrefix>comment</mat-icon>
+          <mat-hint align="end">
+            {{ form.get('comentario')!.value?.length || 0 }}/500
+          </mat-hint>
+        </mat-form-field>
+
         <!-- Resumen -->
         @if (costoTotal() > 0) {
           <div class="resumen">

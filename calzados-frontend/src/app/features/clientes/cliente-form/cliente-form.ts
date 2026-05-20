@@ -52,6 +52,17 @@ export class ClienteFormComponent implements OnInit {
   get numeroDocumento() { return this.form.get('numeroDocumento')!; }
 
   ngOnInit(): void {
+    // Escucha cambios en tipoDocumento y ajusta validadores
+    this.form.get('tipoDocumento')!.valueChanges.subscribe(tipo => {
+      const len = tipo === 'RUC' ? 11 : 8;
+      this.form.get('numeroDocumento')!.setValidators([
+        Validators.required,
+        Validators.minLength(len),
+        Validators.maxLength(len),
+      ]);
+      this.form.get('numeroDocumento')!.updateValueAndValidity();
+    });
+
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
       this.editando.set(true);

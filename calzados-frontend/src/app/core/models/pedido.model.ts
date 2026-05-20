@@ -18,6 +18,7 @@ export interface PedidoRequest {
   clienteId: number;
   adelantoPago: number;
   fechaEntregaPactada: string;
+  comentario?: string;        // ← NUEVO: opcional, no todo pedido lo requiere
   items: ItemPedidoRequest[];
 }
 
@@ -30,5 +31,7 @@ export interface PedidoResponse {
   estado: EstadoPedido;
   fechaRegistro: string;
   fechaEntregaPactada: string;
+  registradoPor: string;      // ← NUEVO: username del vendedor que creó el pedido
+  comentario?: string;        // ← NUEVO: opcional, puede no existir
   detalles: ItemPedidoResponse[];
 }

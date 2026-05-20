@@ -13,13 +13,3 @@ export interface UsuarioToken {
   exp: number;       // expiración
 }
 
-export interface RegisterRequest {
-  username: string;
-  password: string;
-  role: 'ADMIN' | 'VENDEDOR';
-}
-
-export interface CambiarPasswordRequest {
-  usernameTarget: string;
-  nuevaPassword: string;
-}

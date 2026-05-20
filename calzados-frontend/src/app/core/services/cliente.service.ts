@@ -2,11 +2,12 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ClienteRequest, ClienteResponse } from '../models/cliente.model';
+import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class ClienteService {
   private http = inject(HttpClient);
-  private url  = '/api/v1/clientes';
+  private url  = `${environment.apiUrl}/api/v1/clientes`;
 
   getAll(): Observable<ClienteResponse[]> {
     return this.http.get<ClienteResponse[]>(this.url);
