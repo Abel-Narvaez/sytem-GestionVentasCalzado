@@ -60,6 +60,15 @@ public class Pedido implements Serializable {
 
     @Column(name = "adelanto_pago", columnDefinition = "numeric(10,2)")
     private BigDecimal adelantoPago;
+    
+ // Usuario que registró el pedido
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "registrado_por", nullable = true)
+    private Usuario registradoPor;
+
+    // Comentario o descripción adicional del pedido
+    @Column(name = "comentario", length = 500)
+    private String comentario;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_cliente", nullable = false)
